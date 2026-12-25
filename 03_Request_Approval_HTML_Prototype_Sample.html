@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>NovaServe — Request Approval Prototype (Fictional Sample)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0F2A44; --navy-2:#16365a; --teal:#0E9A8B; --teal-dark:#0b7d70;
+    --bg:#eef2f5; --surface:#ffffff; --surface-2:#f6f9fa; --ink:#17293c; --muted:#61758a;
+    --line:#dce5ec; --amber:#b7791f; --amber-bg:#fdf3e0; --red:#c0392b; --red-bg:#fdecea;
+    --green:#137a4a; --green-bg:#e6f4ec; --blue:#1d5fae; --blue-bg:#e8f0fa; --grey-bg:#edf1f4;
+    --shadow:0 1px 2px rgba(15,42,68,.06),0 8px 24px -18px rgba(15,42,68,.35);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1622; --surface:#122334; --surface-2:#0f1f30; --ink:#e8f0f6; --muted:#9db2c5;
+      --line:#24394f; --amber-bg:#3a2d12; --red-bg:#3d1d19; --green-bg:#123324; --blue-bg:#162f4d; --grey-bg:#1a2c3f;
+      --shadow:0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:40px}
+  :focus-visible{outline:3px solid rgba(14,154,139,.45);outline-offset:2px;border-radius:6px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  /* ---------- sample banner ---------- */
+  .sample-banner{
+    background:var(--teal); color:#fff; text-align:center;
+    padding:8px 16px; font-size:13px; font-weight:600; letter-spacing:.01em;
+  }
+  .sample-banner span{font-weight:400;opacity:.92}
+
+  /* ---------- shell ---------- */
+  .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 37px)}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    background:linear-gradient(180deg,var(--navy) 0%,#0c2138 100%);
+    color:#dbe7f2; padding:22px 16px; display:flex; flex-direction:column; gap:26px;
+    position:sticky; top:0; height:calc(100vh - 37px);
+  }
+  .brand{display:flex;align-items:center;gap:11px;padding:2px 6px}
+  .brand-mark{
+    width:38px;height:38px;flex:none;border-radius:10px;background:var(--teal);
+    display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);
+  }
+  .brand b{display:block;color:#fff;font-size:17px;line-height:1.15;letter-spacing:.01em}
+  .brand small{font-size:11.5px;color:#93aec6;letter-spacing:.06em;text-transform:uppercase}
+  .nav{display:flex;flex-direction:column;gap:3px}
+  .nav-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7d99b5;padding:0 10px 6px}
+  .nav a{
+    display:flex;align-items:center;gap:11px;padding:10px;border-radius:9px;
+    color:#c6d7e7;text-decoration:none;font-weight:500;min-height:42px;
+  }
+  .nav a svg{width:18px;height:18px;flex:none;opacity:.85}
+  .nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav a.active{background:rgba(14,154,139,.22);color:#fff;box-shadow:inset 3px 0 0 var(--teal)}
+  .nav .count{
+    margin-left:auto;background:var(--teal);color:#fff;font-size:11.5px;font-weight:700;
+    border-radius:999px;padding:1px 8px;
+  }
+  .nav .count.dim{background:rgba(255,255,255,.16)}
+  .side-user{margin-top:auto;border-top:1px solid rgba(255,255,255,.14);padding-top:16px;display:flex;gap:11px;align-items:center}
+  .avatar{
+    width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:#1d4a73;color:#fff;font-weight:700;font-size:13px;border:2px solid rgba(14,154,139,.7);
+  }
+  .side-user b{display:block;color:#fff;font-size:14px;line-height:1.2}
+  .side-user small{color:#93aec6;font-size:12px}
+
+  /* ---------- main ---------- */
+  .main{padding:26px 30px 40px;max-width:1280px;width:100%;margin:0 auto;min-width:0}
+  .page-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+  .crumbs{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+  .crumbs b{color:var(--teal-dark)}
+  @media (prefers-color-scheme:dark){.crumbs b{color:var(--teal)}}
+  h1{margin:4px 0 4px;font-size:27px;letter-spacing:-.01em;color:var(--navy)}
+  @media (prefers-color-scheme:dark){h1{color:var(--ink)}}
+  .lede{margin:0;color:var(--muted);max-width:62ch}
+  .btn{
+    border:1px solid var(--line);background:var(--surface);border-radius:10px;
+    padding:9px 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn:hover{border-color:var(--teal)}
+  .btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn-primary:hover{background:var(--teal-dark)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+  .stat .num{font-size:26px;font-weight:700;line-height:1;color:var(--navy)}
+  @media (prefers-color-scheme:dark){.stat .num{color:var(--ink)}}
+  .stat .lbl{margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:500}
+  .stat .bar{height:4px;border-radius:99px;background:var(--grey-bg);margin-top:11px;overflow:hidden}
+  .stat .bar i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+  .stat.warn .bar i{background:#e0a52e}.stat.bad .bar i{background:var(--red)}.stat.good .bar i{background:#2e9e62}
+
+  /* filter bar */
+  .filterbar{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  }
+  .search{flex:1 1 260px;position:relative}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+  .search input{
+    width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface-2);padding:9px 12px 9px 38px;
+  }
+  .search input::placeholder{color:var(--muted)}
+  .filterbar select{
+    min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+    padding:8px 32px 8px 12px;font-weight:500;
+  }
+  .result-count{font-size:13px;color:var(--muted);margin-left:auto;white-space:nowrap}
+
+  /* workspace grid */
+  .workspace{display:grid;grid-template-columns:minmax(320px,5fr) minmax(0,7fr);gap:18px;margin-top:18px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-head{padding:16px 18px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .panel-head h2{margin:0;font-size:16px}
+  .panel-head span{font-size:12.5px;color:var(--muted)}
+
+  /* request list */
+  .req-list{list-style:none;margin:0;padding:0 10px 12px;display:flex;flex-direction:column;gap:8px}
+  .req{
+    width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:12px;padding:13px 14px;display:block;transition:border-color .15s,background .15s;
+  }
+  .req:hover{border-color:var(--teal)}
+  .req[aria-pressed="true"]{background:var(--surface);border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal),var(--shadow)}
+  .req-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ref{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.03em}
+  .req-title{display:block;font-weight:600;font-size:15px;margin:6px 0 3px;line-height:1.35}
+  .req-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+  .empty{padding:28px 18px;text-align:center;color:var(--muted)}
+
+  /* pills */
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
+    border-radius:999px;padding:2px 9px;white-space:nowrap;
+  }
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .st-pending{background:var(--amber-bg);color:var(--amber)}
+  .st-progress{background:var(--blue-bg);color:var(--blue)}
+  .st-resolved{background:var(--green-bg);color:var(--green)}
+  .st-new{background:#e2f4f1;color:var(--teal-dark)}
+  .st-waiting{background:var(--grey-bg);color:var(--muted)}
+  @media (prefers-color-scheme:dark){.st-new{background:#0e2f2b;color:#4fd3c2}.st-pending{color:#eec26a}.st-progress{color:#8dbdea}.st-resolved{color:#7fd6a8}}
+  .sla{margin-left:auto;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .sla-ok{background:var(--green-bg);color:var(--green)}
+  .sla-risk{background:var(--amber-bg);color:var(--amber)}
+  .sla-breach{background:var(--red-bg);color:var(--red)}
+  @media (prefers-color-scheme:dark){.sla-ok{color:#7fd6a8}.sla-risk{color:#eec26a}.sla-breach{color:#f2a49c}}
+  .prio{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+  .prio i{width:8px;height:8px;border-radius:50%;background:#9db2c5}
+  .prio-high{color:var(--red)} .prio-high i{background:var(--red)}
+  .prio-med{color:var(--amber)} .prio-med i{background:#e0a52e}
+  .prio-low{color:var(--muted)}
+
+  /* detail */
+  .detail{padding:20px 22px 22px}
+  .detail-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .detail h2{margin:10px 0 4px;font-size:21px;line-height:1.3;letter-spacing:-.01em}
+  .detail-sub{color:var(--muted);margin:0;font-size:13.5px}
+  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+  .meta{background:var(--surface-2);padding:11px 14px}
+  .meta dt{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 3px}
+  .meta dd{margin:0;font-weight:600;font-size:14.5px}
+  .meta dd small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+  .cost{color:var(--navy)} @media (prefers-color-scheme:dark){.cost{color:#4fd3c2}}
+  h3.section{margin:20px 0 8px;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .justification{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin:0;
+  }
+
+  /* approval form */
+  .approval{
+    margin-top:20px;border:1.5px solid var(--teal);border-radius:12px;padding:16px;
+    background:linear-gradient(180deg,rgba(14,154,139,.06),rgba(14,154,139,0) 60%);
+  }
+  .approval h3{margin:0 0 2px;font-size:15.5px}
+  .approval p{margin:0 0 12px;color:var(--muted);font-size:13px}
+  .approval label{font-weight:600;font-size:13.5px;display:block;margin-bottom:6px}
+  .approval textarea{
+    width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);padding:10px 12px;
+  }
+  .approval textarea.invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.18)}
+  .form-error{display:none;color:var(--red);font-size:13px;font-weight:600;margin:7px 0 0}
+  .form-error.show{display:block}
+  .approval-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn-approve{
+    flex:1 1 180px;background:var(--teal);border:1px solid var(--teal);color:#fff;
+    border-radius:10px;padding:11px 18px;font-weight:700;font-size:15px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-approve:hover{background:var(--teal-dark)}
+  .btn-reject{
+    flex:1 1 180px;background:var(--surface);border:1.5px solid var(--red);color:var(--red);
+    border-radius:10px;padding:11px 18px;font-weight:700;font-size:15px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-reject:hover{background:var(--red-bg)}
+  .sample-note{margin:12px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+
+  /* timeline */
+  .timeline{list-style:none;margin:6px 0 0;padding:0;position:relative}
+  .timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+  .timeline li{position:relative;padding:0 0 16px 30px}
+  .timeline li:last-child{padding-bottom:2px}
+  .timeline .dot{
+    position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;
+    background:var(--surface);border:3px solid #b9c9d8;z-index:1;
+  }
+  .timeline li.done .dot{border-color:var(--teal);background:var(--teal)}
+  .timeline li.current .dot{border-color:var(--teal);background:var(--surface);box-shadow:0 0 0 4px rgba(14,154,139,.2)}
+  .timeline b{display:block;font-size:14px}
+  .timeline span{font-size:12.5px;color:var(--muted)}
+
+  .credit{margin-top:26px;text-align:center;color:var(--muted);font-size:12.5px}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;
+    background:var(--navy);color:#fff;border-radius:12px;padding:13px 18px;max-width:min(92vw,480px);
+    box-shadow:0 16px 40px -12px rgba(15,42,68,.55);font-size:14px;text-align:center;
+    transition:opacity .25s,transform .25s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast b{color:#4fd3c2}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}.toast{transition:none}.req{transition:none}
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1020px){
+    .workspace{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:760px){
+    .shell{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;padding:16px;gap:14px}
+    .nav{flex-direction:row;flex-wrap:wrap}
+    .nav-label{width:100%;padding-bottom:0}
+    .nav a{flex:1 1 30%;justify-content:center;padding:9px 6px;font-size:13.5px}
+    .nav .count{margin-left:2px}
+    .side-user{margin-top:0}
+    .main{padding:20px 16px 34px}
+    h1{font-size:23px}
+    .meta-grid{grid-template-columns:repeat(2,1fr)}
+    .detail{padding:18px 16px}
+    .result-count{margin-left:0}
+  }
+  @media (max-width:420px){
+    .stats{grid-template-columns:1fr 1fr;gap:10px}
+    .nav a{flex:1 1 44%}
+    .meta-grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="sample-banner">FICTIONAL SAMPLE DATA <span>— NovaServe Facilities Group, its people and figures are invented for this prototype. Nothing here is a real request.</span></div>
+
+<div class="shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">N</div>
+      <div><b>NovaServe</b><small>Facilities Group</small></div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-label">Workspace</div>
+      <a href="#" data-nav="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+      <a href="#" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13h6M9 17h4"/></svg>Requests<span class="count dim">6</span></a>
+      <a href="#" data-nav="Approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Approvals<span class="count">2</span></a>
+      <a href="#" data-nav="Assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Assets</a>
+      <a href="#" data-nav="Vendors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Vendors</a>
+      <a href="#" data-nav="Reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+      <a href="#" data-nav="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Settings</a>
+    </nav>
+    <div class="side-user">
+      <div class="avatar" aria-hidden="true">SL</div>
+      <div><b>Sarah Linden</b><small>Facilities Manager · Approver</small></div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <div class="crumbs">Requests &nbsp;/&nbsp; <b>Approval queue</b></div>
+        <h1>Service requests</h1>
+        <p class="lede">Review each request, check its cost and SLA, then approve or reject it with a comment. Prototype with invented data.</p>
+      </div>
+      <button class="btn btn-primary" id="newRequestBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        New request
+      </button>
+    </div>
+
+    <section class="stats" aria-label="Queue summary">
+      <div class="stat warn"><div class="num" id="statPending">2</div><div class="lbl">Pending approval</div><div class="bar"><i style="width:33%"></i></div></div>
+      <div class="stat"><div class="num" id="statProgress">1</div><div class="lbl">In progress</div><div class="bar"><i style="width:17%"></i></div></div>
+      <div class="stat bad"><div class="num" id="statRisk">2</div><div class="lbl">SLA at risk / breached</div><div class="bar"><i style="width:33%"></i></div></div>
+      <div class="stat good"><div class="num" id="statResolved">1</div><div class="lbl">Resolved this week</div><div class="bar"><i style="width:17%"></i></div></div>
+    </section>
+
+    <!-- search / filter -->
+    <div class="filterbar" role="search">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Search by reference, title or requester…" aria-label="Search requests">
+      </div>
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option>Pending approval</option>
+        <option>In progress</option>
+        <option>Resolved</option>
+        <option>New</option>
+        <option>Pending requester</option>
+      </select>
+      <select id="priorityFilter" aria-label="Filter by priority">
+        <option value="">All priorities</option>
+        <option>High</option>
+        <option>Medium</option>
+        <option>Low</option>
+      </select>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+
+    <div class="workspace">
+      <!-- ===== list ===== -->
+      <section class="panel" aria-label="Request list">
+        <div class="panel-head"><h2>Requests</h2><span>Select one to review</span></div>
+        <ul class="req-list" id="reqList"></ul>
+        <p class="empty" id="emptyState" hidden>No fictional requests match your search.<br>Try clearing the filters.</p>
+      </section>
+
+      <!-- ===== detail ===== -->
+      <section class="panel detail" id="detailPanel" aria-label="Request details" aria-live="polite"></section>
+    </div>
+
+    <p class="credit">Interactive HTML prototype sample · Prepared by Khaled Mostafa, Senior Business Analyst / Techno-Functional Consultant · All company names, people and figures are fictional.</p>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var REQUESTS = [
+  {
+    ref:"SR-1042", title:"Replace faulty HVAC actuator — Building A, Floor 3",
+    status:"Pending approval", sla:"SLA due in 4h", slaClass:"sla-risk",
+    requester:"Omar Haddad", dept:"Operations", category:"HVAC / Mechanical",
+    priority:"High", cost:"$1,850", neededBy:"28 Dec 2026", location:"Building A · Floor 3 · AHU-3",
+    submitted:"24 Dec 2026, 09:14",
+    justification:"The actuator on air-handling unit AHU-3 no longer responds to the building management system, so Floor 3 temperature is drifting 3–4°C above setpoint during occupied hours. Replacement restores zone control and avoids a full AHU shutdown during the January peak.",
+    timeline:[
+      ["done","Request submitted","Omar Haddad · 24 Dec, 09:14"],
+      ["done","Triaged by Facilities desk","Category and priority confirmed · 24 Dec, 10:02"],
+      ["done","Quotation received","Fictional vendor quote attached · 24 Dec, 15:40"],
+      ["current","Awaiting approval","Assigned to Sarah Linden · SLA due in 4h"],
+      ["","Work scheduled","After approval"]
+    ]
+  },
+  {
+    ref:"SR-1043", title:"Install two EV charging points in visitor car park",
+    status:"New", sla:"Within SLA", slaClass:"sla-ok",
+    requester:"Priya Nair", dept:"Sustainability", category:"Electrical / Projects",
+    priority:"Medium", cost:"$6,400", neededBy:"20 Jan 2027", location:"Visitor car park · Bays 14–15",
+    submitted:"25 Dec 2026, 08:31",
+    justification:"Visitor and contractor EV demand has outgrown the single existing charger. Two additional 22 kW points support the fictional company's 2027 fleet-electrification target and can share the existing distribution board spare capacity.",
+    timeline:[
+      ["done","Request submitted","Priya Nair · 25 Dec, 08:31"],
+      ["current","Awaiting triage","Facilities desk to confirm category and budget code"],
+      ["","Quotation","After triage"],
+      ["","Approval","After quotation"]
+    ]
+  },
+  {
+    ref:"SR-1041", title:"Repair leaking pipe above archive room ceiling",
+    status:"In progress", sla:"Within SLA", slaClass:"sla-ok",
+    requester:"Daniel Osei", dept:"Records & Archive", category:"Plumbing",
+    priority:"High", cost:"$940", neededBy:"27 Dec 2026", location:"Building B · Archive room",
+    submitted:"23 Dec 2026, 13:05",
+    justification:"A slow leak from the chilled-water pipe above the archive room is staining ceiling tiles near stored paper records. The area is isolated and drip trays are in place; permanent repair prevents document damage and mould risk.",
+    timeline:[
+      ["done","Request submitted","Daniel Osei · 23 Dec, 13:05"],
+      ["done","Approved","Sarah Linden · 23 Dec, 16:20 — “Proceed, protect records first.”"],
+      ["done","Technician dispatched","Plumbing team on site · 24 Dec, 08:45"],
+      ["current","Repair in progress","Pipe section isolated, replacement under way"],
+      ["","Verification & closure","Requester sign-off"]
+    ]
+  },
+  {
+    ref:"SR-1040", title:"Quarterly fire-alarm testing — all buildings",
+    status:"Pending approval", sla:"SLA breached", slaClass:"sla-breach",
+    requester:"Maria Costa", dept:"Health & Safety", category:"Compliance / Life Safety",
+    priority:"Medium", cost:"$2,300", neededBy:"30 Dec 2026", location:"Buildings A, B and C",
+    submitted:"22 Dec 2026, 11:47",
+    justification:"Scheduled quarterly testing of detectors, sounders and the alarm panel is due before year-end to keep the fictional site's compliance certificate valid. Testing is planned out of hours to avoid disrupting occupants.",
+    timeline:[
+      ["done","Request submitted","Maria Costa · 22 Dec, 11:47"],
+      ["done","Triaged by Facilities desk","Compliance category confirmed · 22 Dec, 14:10"],
+      ["current","Awaiting approval","Assigned to Sarah Linden · SLA breached"],
+      ["","Testing scheduled","After approval"]
+    ]
+  },
+  {
+    ref:"SR-1039", title:"Replace broken access-card reader at main gate",
+    status:"Resolved", sla:"Met SLA", slaClass:"sla-ok",
+    requester:"Tom Becker", dept:"Security", category:"Access Control",
+    priority:"Medium", cost:"$620", neededBy:"24 Dec 2026", location:"Main gate · Lane 1",
+    submitted:"21 Dec 2026, 07:58",
+    justification:"The Lane 1 card reader intermittently rejected valid staff cards, causing queues at peak arrival. A like-for-like reader was fitted and tested with Security before hand-back.",
+    timeline:[
+      ["done","Request submitted","Tom Becker · 21 Dec, 07:58"],
+      ["done","Approved","Sarah Linden · 21 Dec, 10:15"],
+      ["done","Work completed","New reader fitted and tested · 22 Dec, 15:30"],
+      ["done","Resolved","Confirmed by Tom Becker · 22 Dec, 16:05"]
+    ]
+  },
+  {
+    ref:"SR-1038", title:"Add 12 ergonomic chairs for training room 2",
+    status:"Pending requester", sla:"Within SLA", slaClass:"sla-ok",
+    requester:"Lena Fischer", dept:"Learning & Development", category:"Furniture",
+    priority:"Low", cost:"$2,760", neededBy:"15 Jan 2027", location:"Building C · Training room 2",
+    submitted:"20 Dec 2026, 10:22",
+    justification:"Training room 2 seats 24 but only 12 chairs meet the ergonomic standard for full-day courses. The Facilities desk has asked the requester to confirm fabric colour and whether stacking storage is required before quotation.",
+    timeline:[
+      ["done","Request submitted","Lena Fischer · 20 Dec, 10:22"],
+      ["done","Triaged by Facilities desk","Furniture category confirmed · 20 Dec, 13:44"],
+      ["current","Waiting for requester","Colour and storage options requested · 21 Dec, 09:00"],
+      ["","Quotation","After requester reply"],
+      ["","Approval","After quotation"]
+    ]
+  }
+];
+
+var STATUS_CLASS = {
+  "Pending approval":"st-pending", "In progress":"st-progress", "Resolved":"st-resolved",
+  "New":"st-new", "Pending requester":"st-waiting"
+};
+var selectedRef = "SR-1042";
+var toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function showToast(html){
+  var t = $("toast");
+  t.innerHTML = html;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 4200);
+}
+
+function visibleRequests(){
+  var q = $("searchInput").value.trim().toLowerCase();
+  var st = $("statusFilter").value;
+  var pr = $("priorityFilter").value;
+  return REQUESTS.filter(function(r){
+    var hay = (r.ref + " " + r.title + " " + r.requester + " " + r.dept + " " + r.category).toLowerCase();
+    return (!q || hay.indexOf(q) !== -1) && (!st || r.status === st) && (!pr || r.priority === pr);
+  });
+}
+
+function renderList(){
+  var list = visibleRequests();
+  var ul = $("reqList");
+  ul.innerHTML = list.map(function(r){
+    var prioClass = r.priority === "High" ? "prio-high" : (r.priority === "Medium" ? "prio-med" : "prio-low");
+    return '<li><button type="button" class="req" data-ref="' + r.ref + '" aria-pressed="' + (r.ref === selectedRef) + '">' +
+      '<span class="req-top"><span class="ref mono">' + r.ref + '</span>' +
+      '<span class="pill ' + STATUS_CLASS[r.status] + '">' + esc(r.status) + '</span>' +
+      '<span class="sla ' + r.slaClass + '">' + esc(r.sla) + '</span></span>' +
+      '<span class="req-title">' + esc(r.title) + '</span>' +
+      '<span class="req-meta"><span>' + esc(r.requester) + ' · ' + esc(r.dept) + '</span>' +
+      '<span class="prio ' + prioClass + '"><i></i>' + r.priority + ' priority</span>' +
+      '<span>Needed by ' + esc(r.neededBy) + '</span></span>' +
+      '</button></li>';
+  }).join("");
+  $("emptyState").hidden = list.length > 0;
+  $("resultCount").textContent = "Showing " + list.length + " of " + REQUESTS.length + " fictional requests";
+
+  Array.prototype.forEach.call(ul.querySelectorAll(".req"), function(btn){
+    btn.addEventListener("click", function(){
+      selectedRef = btn.getAttribute("data-ref");
+      renderList();
+      renderDetail();
+      if (window.innerWidth <= 1020){
+        $("detailPanel").scrollIntoView({behavior:"smooth", block:"start"});
+      }
+    });
+  });
+}
+
+function renderDetail(){
+  var r = REQUESTS.filter(function(x){ return x.ref === selectedRef; })[0] || REQUESTS[0];
+  var prioClass = r.priority === "High" ? "prio-high" : (r.priority === "Medium" ? "prio-med" : "prio-low");
+  var timeline = r.timeline.map(function(step){
+    return '<li class="' + step[0] + '"><span class="dot"></span><b>' + esc(step[1]) + '</b><span>' + esc(step[2]) + '</span></li>';
+  }).join("");
+
+  $("detailPanel").innerHTML =
+    '<div class="detail-top"><span class="ref mono">' + r.ref + '</span>' +
+      '<span class="pill ' + STATUS_CLASS[r.status] + '">' + esc(r.status) + '</span>' +
+      '<span class="sla ' + r.slaClass + '">' + esc(r.sla) + '</span></div>' +
+    '<h2>' + esc(r.title) + '</h2>' +
+    '<p class="detail-sub">Submitted ' + esc(r.submitted) + ' · ' + esc(r.location) + '</p>' +
+
+    '<dl class="meta-grid">' +
+      '<div class="meta"><dt>Requester</dt><dd>' + esc(r.requester) + '<small>' + esc(r.dept) + '</small></dd></div>' +
+      '<div class="meta"><dt>Department</dt><dd>' + esc(r.dept) + '</dd></div>' +
+      '<div class="meta"><dt>Category</dt><dd>' + esc(r.category) + '</dd></div>' +
+      '<div class="meta"><dt>Priority</dt><dd><span class="prio ' + prioClass + '"><i></i>' + r.priority + '</span></dd></div>' +
+      '<div class="meta"><dt>Estimated cost</dt><dd class="cost">' + esc(r.cost) + '<small>Fictional figure</small></dd></div>' +
+      '<div class="meta"><dt>Needed by</dt><dd>' + esc(r.neededBy) + '</dd></div>' +
+    '</dl>' +
+
+    '<h3 class="section">Justification</h3>' +
+    '<p class="justification">' + esc(r.justification) + '</p>' +
+
+    '<div class="approval">' +
+      '<h3>Approval decision</h3>' +
+      '<p>As approver (Sarah Linden, fictional), add a comment and choose a decision. A comment is required to reject.</p>' +
+      '<label for="approvalComment">Approval comment</label>' +
+      '<textarea id="approvalComment" placeholder="e.g. Approved — proceed within the quoted cost and confirm the visit date with the requester."></textarea>' +
+      '<p class="form-error" id="commentError">Please add a comment explaining the rejection before continuing.</p>' +
+      '<div class="approval-actions">' +
+        '<button type="button" class="btn-approve" id="approveBtn">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Approve request</button>' +
+        '<button type="button" class="btn-reject" id="rejectBtn">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Reject request</button>' +
+      '</div>' +
+      '<p class="sample-note">Sample only — decisions are simulated in this prototype and nothing is sent or saved.</p>' +
+    '</div>' +
+
+    '<h3 class="section">Timeline</h3>' +
+    '<ol class="timeline">' + timeline + '</ol>';
+
+  $("approveBtn").addEventListener("click", function(){
+    var comment = $("approvalComment").value.trim();
+    showToast("<b>Sample only:</b> " + r.ref + " would be approved" +
+      (comment ? " with your comment" : "") + ". No real approval was sent or saved.");
+  });
+  $("rejectBtn").addEventListener("click", function(){
+    var box = $("approvalComment");
+    if (!box.value.trim()){
+      box.classList.add("invalid");
+      $("commentError").classList.add("show");
+      box.focus();
+      return;
+    }
+    box.classList.remove("invalid");
+    $("commentError").classList.remove("show");
+    showToast("<b>Sample only:</b> " + r.ref + " would be rejected with your comment. No real rejection was sent or saved.");
+  });
+  $("approvalComment").addEventListener("input", function(){
+    this.classList.remove("invalid");
+    $("commentError").classList.remove("show");
+  });
+}
+
+["searchInput","statusFilter","priorityFilter"].forEach(function(id){
+  $(id).addEventListener("input", renderList);
+  $(id).addEventListener("change", renderList);
+});
+
+$("newRequestBtn").addEventListener("click", function(){
+  showToast("<b>Sample only:</b> the “New request” form is not part of this prototype sample.");
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"), function(a){
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    showToast("<b>Sample only:</b> the " + a.getAttribute("data-nav") + " screen is not part of this prototype sample.");
+  });
+});
+
+renderList();
+renderDetail();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نوفا سيرف — نموذج اعتماد الطلبات (نموذج وهمي)</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+  body{margin:0;background:#e8eef3;color:#1e2a36}
+  .browser{max-width:1500px;margin:28px auto;background:#fff;border:1px solid #cbd8e2;border-radius:18px;overflow:hidden}
+  .bar{background:#dce6ee;padding:14px 22px;display:flex;align-items:center;gap:16px}
+  .dots{display:flex;gap:8px}.dots i{width:18px;height:18px;border-radius:50%;display:block}
+  .url{background:#fff;border:1px solid #cbd8e2;border-radius:10px;padding:9px 16px;color:#5b6b7a;direction:ltr;text-align:left;min-width:420px}
+  .layout{display:flex;min-height:880px}
+  aside{width:290px;background:#0f2b46;color:#c9dcec;padding:34px 26px;display:flex;flex-direction:column}
+  aside h2{color:#fff;margin:0;font-size:30px}
+  aside .sub{color:#8fb0c9;margin:4px 0 42px}
+  nav a{display:block;color:#c9dcec;text-decoration:none;padding:15px 18px;border-radius:10px;margin-bottom:10px;font-size:19px}
+  nav a.active{background:#0e9488;color:#fff;font-weight:700}
+  aside .user{margin-top:auto;color:#8fb0c9}aside .user b{color:#fff;display:block;margin-top:4px}
+  main{flex:1;padding:34px 40px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  h1{margin:0;color:#0f2b46;font-size:42px}.head p{color:#5b6b7a;font-size:19px;margin:6px 0 22px}
+  .new{background:#0e9488;color:#fff;border:0;border-radius:10px;padding:16px 34px;font-size:20px;font-weight:700;cursor:pointer}
+  .tools{display:flex;gap:16px;margin-bottom:22px}
+  .tools input{flex:1;padding:15px 18px;border:1px solid #cbd8e2;border-radius:10px;font-size:18px}
+  .tools select{padding:15px 18px;border:1px solid #cbd8e2;border-radius:10px;font-size:18px;background:#fff;min-width:190px}
+  .cols{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
+  .card{border:1px solid #cbd8e2;border-radius:14px;padding:22px}
+  .card h3{margin:0;color:#0f2b46;font-size:24px}
+  .count{float:left;color:#5b6b7a}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  th{color:#5b6b7a;text-align:right;font-size:14px;padding:8px}
+  td{padding:16px 8px;border-top:1px solid #e3ebf1;vertical-align:top}
+  tr.req{cursor:pointer}tr.req:hover{background:#f2f8f7}tr.sel{background:#e6f4f2;outline:2px solid #0e9488}
+  .ref{font-weight:700;color:#0f2b46;direction:ltr;display:inline-block}
+  .title{font-weight:700;font-size:19px}.meta{color:#5b6b7a;margin-top:8px}
+  .pill{display:inline-block;padding:5px 14px;border-radius:20px;font-weight:700;font-size:15px}
+  .amber{background:#fdf0dc;color:#b97a12}.teal{background:#e0f4f2;color:#0b7c72}
+  .grey{background:#e8eef3;color:#5b6b7a}.red{background:#fce8e7;color:#be3c36}
+  .sla{color:#5b6b7a;margin-top:8px;font-size:15px}
+  .detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .detail-head h3{font-size:25px}
+  dl{display:grid;grid-template-columns:150px 1fr;row-gap:14px;margin:24px 0;font-size:18px}
+  dt{color:#5b6b7a;font-weight:700}dd{margin:0}
+  .just{background:#f6f9fb;border-radius:10px;padding:16px;line-height:1.8}
+  textarea{width:100%;min-height:92px;border:1px solid #cbd8e2;border-radius:10px;padding:14px;font-size:17px;background:#eef3f7}
+  .ok{color:#0b7c72;margin-top:8px}
+  .actions{display:flex;gap:16px;margin-top:18px}
+  .approve{flex:1;background:#0e9488;color:#fff;border:0;border-radius:10px;padding:16px;font-size:20px;font-weight:700;cursor:pointer}
+  .reject{flex:1;background:#fff;color:#d8544e;border:2px solid #d8544e;border-radius:10px;padding:16px;font-size:20px;font-weight:700;cursor:pointer}
+  .err{color:#be3c36;font-weight:700;display:none;margin-top:10px}
+  .timeline{margin-top:26px}.timeline div{margin:12px 0;color:#33475c}
+  .timeline i{display:inline-block;width:13px;height:13px;border-radius:50%;background:#0e9488;margin-left:10px}
+  .timeline b{direction:ltr;display:inline-block;margin-left:14px}
+  .foot{color:#5b6b7a;margin-top:18px}
+  #toast{position:fixed;bottom:28px;inset-inline-start:28px;background:#0f2b46;color:#fff;padding:16px 22px;border-radius:12px;display:none;font-size:17px}
+  @media(max-width:900px){.layout{flex-direction:column}aside{width:auto}.cols{grid-template-columns:1fr}.url{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+<div class="browser">
+  <div class="bar">
+    <div class="dots"><i style="background:#d8544e"></i><i style="background:#f0a63c"></i><i style="background:#0e9488"></i></div>
+    <div class="url">prototype.sample / service-requests — fictional data</div>
+  </div>
+  <div class="layout">
+    <aside>
+      <h2>نوفا سيرف</h2>
+      <div class="sub">بوابة الخدمات • نموذج</div>
+      <nav>
+        <a href="#">لوحة المؤشرات</a>
+        <a href="#" class="active">طلباتي</a>
+        <a href="#">الاعتمادات (3)</a>
+        <a href="#">كتالوج الخدمات</a>
+        <a href="#">التقارير</a>
+        <a href="#">الإعدادات</a>
+      </nav>
+      <div class="user">مسجّل الدخول باسم<b>سارة أ. (مستخدمة وهمية)</b></div>
+    </aside>
+    <main>
+      <div class="head">
+        <div>
+          <h1>طلبات الخدمة</h1>
+          <p>تتبّع الطلبات ومراجعتها واعتمادها • نموذج HTML تفاعلي</p>
+        </div>
+        <button class="new" onclick="toast()">+ طلب جديد</button>
+      </div>
+      <div class="tools">
+        <input id="search" type="search" placeholder="ابحث بالمرجع أو العنوان أو مقدّم الطلب...">
+        <select id="statusFilter">
+          <option value="">كل الحالات</option>
+          <option>بانتظار الاعتماد</option><option>قيد التنفيذ</option>
+          <option>تم الحل</option><option>جديد</option><option>بانتظار مقدّم الطلب</option>
+        </select>
+        <select><option>فريقي</option><option>كل الفرق</option></select>
+      </div>
+      <div class="cols">
+        <section class="card">
+          <span class="count">12 مفتوحًا</span>
+          <h3>قائمة الطلبات</h3>
+          <table>
+            <thead><tr><th>المرجع</th><th>العنوان</th><th>الحالة / SLA</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="foot">عرض 6 من 12 • انقر على صف لمعاينة التفاصيل</p>
+        </section>
+        <section class="card">
+          <div class="detail-head">
+            <h3><span class="ref" id="dRef">SR-1042</span> • <span id="dTitle">استبدال جهاز محمول</span></h3>
+            <span class="pill amber" id="dPill">بانتظار الاعتماد</span>
+          </div>
+          <dl>
+            <dt>مقدّم الطلب</dt><dd id="dReq">سارة أ. (وهمية)</dd>
+            <dt>الإدارة</dt><dd id="dDept">العمليات — نموذج</dd>
+            <dt>التصنيف</dt><dd id="dCat">معدات تقنية المعلومات</dd>
+            <dt>الأولوية</dt><dd id="dPri">متوسطة</dd>
+            <dt>التكلفة التقديرية</dt><dd id="dCost">4,800 (نموذج)</dd>
+            <dt>مطلوب قبل</dt><dd id="dDue">12 فبراير 2026 (نموذج)</dd>
+          </dl>
+          <h3>المبرر</h3>
+          <p class="just" id="dJust">الجهاز الحالي يفشل في التشخيص ويعطّل تقارير العمل الميداني. الاستبدال مطلوب وفق سياسة التجديد القياسية (سيناريو وهمي).</p>
+          <h3>الاعتماد</h3>
+          <label for="comment">تعليق (إلزامي عند الرفض)</label>
+          <textarea id="comment">معتمد — تابعوا بالموديل القياسي.</textarea>
+          <div class="ok">تم التحقق من رمز الميزانية ✓</div>
+          <div class="err" id="err">التعليق إلزامي عند الرفض.</div>
+          <div class="actions">
+            <button class="approve" onclick="decide(true)">✓ اعتماد</button>
+            <button class="reject" onclick="decide(false)">✕ رفض</button>
+          </div>
+          <div class="timeline">
+            <h3>الخط الزمني</h3>
+            <div><i></i><b>09:12</b> قدّمته سارة أ.</div>
+            <div><i></i><b>09:20</b> وُجّه تلقائيًا إلى معدات تقنية المعلومات</div>
+            <div><i></i><b>10:05</b> أُرسل للاعتماد</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast">نموذج توضيحي فقط — بيانات وهمية، لم يُحفظ أي إجراء.</div>
+<script>
+const data=[
+ {ref:"SR-1042",title:"استبدال جهاز محمول",status:"بانتظار الاعتماد",cls:"amber",sla:"SLA: متبقٍ يومان",req:"سارة أ. (وهمية)",dept:"العمليات — نموذج",cat:"معدات تقنية المعلومات",pri:"متوسطة",cost:"4,800 (نموذج)",due:"12 فبراير 2026 (نموذج)",just:"الجهاز الحالي يفشل في التشخيص ويعطّل تقارير العمل الميداني. الاستبدال مطلوب وفق سياسة التجديد القياسية (سيناريو وهمي)."},
+ {ref:"SR-1041",title:"صلاحية VPN لموظف جديد",status:"قيد التنفيذ",cls:"teal",sla:"SLA: متبقٍ 6 ساعات",req:"عمر خ. (وهمي)",dept:"الموارد البشرية — نموذج",cat:"صلاحيات الأنظمة",pri:"عالية",cost:"0 (نموذج)",due:"9 فبراير 2026 (نموذج)",just:"موظف جديد يبدأ الأسبوع المقبل ويحتاج إلى صلاحية وصول عن بُعد من اليوم الأول (سيناريو وهمي)."},
+ {ref:"SR-1038",title:"إصلاح أجهزة قاعة الاجتماعات",status:"قيد التنفيذ",cls:"teal",sla:"SLA: متبقٍ يوم",req:"ليلى م. (وهمية)",dept:"المرافق — نموذج",cat:"المرافق",pri:"متوسطة",cost:"1,200 (نموذج)",due:"10 فبراير 2026 (نموذج)",just:"شاشة العرض في قاعة الاجتماعات لا تعمل قبل ورشة عمل مجدولة (سيناريو وهمي)."},
+ {ref:"SR-1035",title:"تجديد ترخيص برمجيات",status:"تم الحل",cls:"grey",sla:"SLA: —",req:"كريم س. (وهمي)",dept:"تقنية المعلومات — نموذج",cat:"البرمجيات",pri:"منخفضة",cost:"2,400 (نموذج)",due:"5 فبراير 2026 (نموذج)",just:"تجديد سنوي لتراخيص فريق التحليل قبل انتهائها (سيناريو وهمي)."},
+ {ref:"SR-1031",title:"نقل مكتب — الطابق 3",status:"جديد",cls:"teal",sla:"SLA: متبقٍ 3 أيام",req:"هبة ر. (وهمية)",dept:"العمليات — نموذج",cat:"المرافق",pri:"منخفضة",cost:"3,000 (نموذج)",due:"20 فبراير 2026 (نموذج)",just:"نقل فريق صغير إلى الطابق الثالث مع تجهيز محطات العمل (سيناريو وهمي)."},
+ {ref:"SR-1027",title:"إعداد شبكة الطابعات",status:"بانتظار مقدّم الطلب",cls:"red",sla:"SLA: متوقف",req:"يوسف ن. (وهمي)",dept:"المالية — نموذج",cat:"الشبكات",pri:"متوسطة",cost:"600 (نموذج)",due:"14 فبراير 2026 (نموذج)",just:"إضافة طابعة شبكية جديدة لقسم المالية، بانتظار تأكيد الموقع (سيناريو وهمي)."}
+];
+const rows=document.getElementById('rows');
+function render(){
+  const q=document.getElementById('search').value.trim();
+  const st=document.getElementById('statusFilter').value;
+  rows.innerHTML='';
+  data.filter(r=>(!st||r.status===st)&&(!q||(r.ref+r.title+r.req).includes(q))).forEach(r=>{
+    const tr=document.createElement('tr');tr.className='req';tr.dataset.ref=r.ref;
+    tr.innerHTML='<td><span class="ref">'+r.ref+'</span></td>'+
+      '<td><div class="title">'+r.title+'</div><div class="meta">المرافق • بيانات نموذجية</div></td>'+
+      '<td><span class="pill '+r.cls+'">'+r.status+'</span><div class="sla">'+r.sla+'</div></td>';
+    tr.onclick=()=>select(r,tr);rows.appendChild(tr);
+  });
+  const first=rows.querySelector('tr');if(first)first.classList.add('sel');
+}
+function select(r,tr){
+  document.querySelectorAll('tr.req').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');
+  dRef.textContent=r.ref;dTitle.textContent=r.title;dPill.textContent=r.status;
+  dPill.className='pill '+r.cls;dReq.textContent=r.req;dDept.textContent=r.dept;
+  dCat.textContent=r.cat;dPri.textContent=r.pri;dCost.textContent=r.cost;
+  dDue.textContent=r.due;dJust.textContent=r.just;
+  document.getElementById('err').style.display='none';
+}
+function decide(ok){
+  const c=document.getElementById('comment').value.trim();
+  if(!ok&&!c){document.getElementById('err').style.display='block';return;}
+  document.getElementById('err').style.display='none';toast();
+}
+function toast(){
+  const t=document.getElementById('toast');t.style.display='block';
+  setTimeout(()=>t.style.display='none',3200);
+}
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('statusFilter').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
